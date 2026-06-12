@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f7a4d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Leistungsnachweis App</title>
+
+  <style>
+    :root {
+      --green: #1f7a4d;
+      --blue: #1f5f9f;
+      --red: #b3261e;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --line: #d7dde5;
+      --text: #1f2933;
+      --muted: #657083;
+      --soft: #eef3f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, #1f7a4d, #2c9462);
+      color: white;
+      padding: 18px 16px 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .app-header p {
+      margin: 5px 0 0;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 14px;
+      display: block;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+      border: 1px solid #c9d1dc;
+      border-radius: 12px;
+      font-size: 16px;
+      background: #fff;
+    }
+
+    input:focus, textarea:focus {
+      outline: 2px solid rgba(31,122,77,0.25);
+      border-color: var(--green);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .leistungen {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .leistungen label {
+      font-weight: normal;
+      background: var(--soft);
+      padding: 12px 10px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .leistungen input {
+      width: auto;
+      margin: 0 0 6px 0;
+      transform: scale(1.25);
+    }
+
+    button {
+      width: auto;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin: 4px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .save { background: var(--green); color: white; }
+    .export { background: var(--blue); color: white; }
+    .clear { background: var(--red); color: white; }
+
+    .install-box {
+      text-align: center;
+    }
+
+    #installButton {
+      display: none;
+      width: 100%;
+      background: var(--green);
+      color: white;
+      font-size: 16px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .actions button {
+      width: 100%;
+      margin: 0;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+      margin: 6px 0 0;
+    }
+
+    .entries {
+      display: grid;
+      gap: 12px;
+    }
+
+    .entry-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .date-pill {
+      background: #eaf6ef;
+      color: var(--green);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: bold;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .entry-title {
+      font-size: 17px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .entry-line {
+      margin: 6px 0;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .entry-line strong {
+      color: #344054;
+    }
+
+    .leistung-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .tag {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 13px;
+    }
+
+    .delete-button {
+      width: 100%;
+      margin-top: 10px;
+      background: #fff0ef;
+      color: var(--red);
+      border: 1px solid #f0b4af;
+    }
+
+    .desktop-table {
+      display: none;
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .desktop-table th,
+    .desktop-table td {
+      border: 1px solid #999;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .desktop-table th {
+      background: #e8edf3;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      background: #fff;
+      border-radius: 14px;
+      border: 1px dashed var(--line);
+    }
+
+    @media (min-width: 901px) {
+      body {
+        padding-bottom: 30px;
+      }
+
+      .app-header {
+        text-align: center;
+        border-radius: 0;
+      }
+
+      .mobile-cards {
+        display: none;
+      }
+
+      .desktop-table {
+        display: table;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .leistungen {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 14px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .leistungen {
+        grid-template-columns: 1fr;
+      }
+
+      .app-header h1 {
+        font-size: 21px;
+      }
+
+      .entry-top {
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+        padding-bottom: 0;
+      }
+
+      .app-header {
+        color: black;
+        background: white;
+        box-shadow: none;
+      }
+
+      form, .actions, .install-box, .note, .delete-button {
+        display: none;
+      }
+
+      .container {
+        max-width: none;
+      }
+
+      .mobile-cards {
+        display: none;
+      }
+
+      .desktop-table {
+        display: table;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="app-header">
+    <h1>Leistungsnachweis</h1>
+    <p>Julia Mayer PflegeCare</p>
+  </header>
+
+  <main class="container">
+    <section class="card install-box">
+      <button id="installButton">📲 App installieren</button>
+      <p class="note">Auf dem Handy kannst du die App zum Startbildschirm hinzufügen.</p>
+    </section>
+
+    <form id="form" class="card">
+      <h2>📝 Neuer Eintrag</h2>
+
+      <div class="grid">
+        <div>
+          <label>Datum der Leistung</label>
+          <input type="date" id="datum" required />
+        </div>
+        <div>
+          <label>Uhrzeit von-bis</label>
+          <input type="text" id="uhrzeit" placeholder="09:00 - 11:00" required />
+        </div>
+        <div>
+          <label>Name des Kunden</label>
+          <input type="text" id="kunde" required />
+        </div>
+        <div>
+          <label>Ausgeführt von</label>
+          <input type="text" id="ausgefuehrtVon" required />
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label>Leistung ankreuzen</label>
+        <div class="leistungen">
+          <label><input type="checkbox" value="Betreuung" /> Betreuung</label>
+          <label><input type="checkbox" value="Beratung" /> Beratung</label>
+          <label><input type="checkbox" value="Behandlungspflege" /> Behandlungspflege</label>
+          <label><input type="checkbox" value="Hauswirtschaft" /> Hauswirtschaft</label>
+          <label><input type="checkbox" value="Individuell" /> Individuell</label>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label>Bemerkungen</label>
+        <textarea id="bemerkungen" placeholder="Optional"></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="save">💾 Eintrag speichern</button>
+        <button type="button" class="export" onclick="exportCSV('recent')">📄 Letzte 30 Tage</button>
+        <button type="button" class="export" onclick="exportCSV('archive')">🗂️ Archiv speichern</button>
+        <button type="button" class="export" onclick="exportCSV('all')">📦 Alle Einträge</button>
+        <button type="button" class="export" onclick="window.print()">🖨️ PDF / Drucken</button>
+        <button type="button" class="clear" onclick="clearAll()">🗑️ Alles löschen</button>
+      </div>
+    </form>
+
+    <section class="card">
+      <h2>📅 Letzte 30 Tage</h2>
+      <p class="note">Ältere Einträge bleiben gespeichert und landen im Archiv.</p>
+
+      <div id="mobileCards" class="entries mobile-cards"></div>
+
+      <table id="desktopTable" class="desktop-table">
+        <thead>
+          <tr>
+            <th>Datum</th>
+            <th>Uhrzeit</th>
+            <th>Kunde</th>
+            <th>Leistung</th>
+            <th>Bemerkungen</th>
+            <th>Ausgeführt von</th>
+            <th>Löschen</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+
+    let deferredPrompt;
+    const installButton = document.getElementById("installButton");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installButton.style.display = "inline-block";
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installButton.style.display = "none";
+    });
+
+    let eintraege = JSON.parse(localStorage.getItem("leistungsnachweise")) || [];
+
+    function escapeHTML(text) {
+      return String(text || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function parseDate(dateString) {
+      const parts = dateString.split("-");
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return "";
+      const parts = dateString.split("-");
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function isWithinLast30Days(dateString) {
+      const entryDate = parseDate(dateString);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const limit = new Date(today);
+      limit.setDate(today.getDate() - 30);
+      return entryDate >= limit && entryDate <= today;
+    }
+
+    function getRecentEntries() {
+      return eintraege.filter(e => isWithinLast30Days(e.datum));
+    }
+
+    function getArchiveEntries() {
+      return eintraege.filter(e => !isWithinLast30Days(e.datum));
+    }
+
+    function renderTable() {
+      const cards = document.getElementById("mobileCards");
+      const tbody = document.querySelector("#desktopTable tbody");
+      cards.innerHTML = "";
+      tbody.innerHTML = "";
+
+      const recentEntries = getRecentEntries().sort((a, b) => b.datum.localeCompare(a.datum));
+
+      if (recentEntries.length === 0) {
+        cards.innerHTML = `<div class="empty">Noch keine Einträge aus den letzten 30 Tagen.</div>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Keine Einträge aus den letzten 30 Tagen vorhanden.</td></tr>`;
+        return;
+      }
+
+      recentEntries.forEach((e) => {
+        const originalIndex = eintraege.indexOf(e);
+        const safe = {
+          datum: escapeHTML(formatDate(e.datum)),
+          uhrzeit: escapeHTML(e.uhrzeit),
+          kunde: escapeHTML(e.kunde),
+          bemerkungen: escapeHTML(e.bemerkungen),
+          ausgefuehrtVon: escapeHTML(e.ausgefuehrtVon)
+        };
+
+        const tags = e.leistungen.map(l => `<span class="tag">${escapeHTML(l)}</span>`).join("");
+
+        const card = document.createElement("div");
+        card.className = "entry-card";
+        card.innerHTML = `
+          <div class="entry-top">
+            <p class="entry-title">${safe.kunde}</p>
+            <span class="date-pill">${safe.datum}</span>
+          </div>
+          <p class="entry-line"><strong>Uhrzeit:</strong> ${safe.uhrzeit}</p>
+          <div class="leistung-tags">${tags}</div>
+          <p class="entry-line"><strong>Bemerkungen:</strong> ${safe.bemerkungen || "-"}</p>
+          <p class="entry-line"><strong>Ausgeführt von:</strong> ${safe.ausgefuehrtVon}</p>
+          <button class="delete-button" onclick="deleteEntry(${originalIndex})">Eintrag löschen</button>
+        `;
+        cards.appendChild(card);
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${safe.datum}</td>
+          <td>${safe.uhrzeit}</td>
+          <td>${safe.kunde}</td>
+          <td>${e.leistungen.map(escapeHTML).join(", ")}</td>
+          <td>${safe.bemerkungen}</td>
+          <td>${safe.ausgefuehrtVon}</td>
+          <td><button class="clear" onclick="deleteEntry(${originalIndex})">X</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    document.getElementById("form").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const leistungen = Array.from(document.querySelectorAll(".leistungen input:checked"))
+        .map(cb => cb.value);
+
+      if (leistungen.length === 0) {
+        alert("Bitte mindestens eine Leistung auswählen.");
+        return;
+      }
+
+      const eintrag = {
+        datum: document.getElementById("datum").value,
+        uhrzeit: document.getElementById("uhrzeit").value,
+        kunde: document.getElementById("kunde").value.trim(),
+        leistungen: leistungen,
+        bemerkungen: document.getElementById("bemerkungen").value.trim(),
+        ausgefuehrtVon: document.getElementById("ausgefuehrtVon").value.trim()
+      };
+
+      eintraege.push(eintrag);
+      localStorage.setItem("leistungsnachweise", JSON.stringify(eintraege));
+      renderTable();
+      this.reset();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    });
+
+    function deleteEntry(index) {
+      if (!confirm("Diesen Eintrag löschen?")) return;
+      eintraege.splice(index, 1);
+      localStorage.setItem("leistungsnachweise", JSON.stringify(eintraege));
+      renderTable();
+    }
+
+    function clearAll() {
+      if (confirm("Wirklich alle Einträge löschen?")) {
+        eintraege = [];
+        localStorage.removeItem("leistungsnachweise");
+        renderTable();
+      }
+    }
+
+    function exportCSV(type) {
+      let data = [];
+      let filename = "leistungsnachweis.csv";
+
+      if (type === "recent") {
+        data = getRecentEntries();
+        filename = "leistungsnachweis_letzte_30_tage.csv";
+      } else if (type === "archive") {
+        data = getArchiveEntries();
+        filename = "leistungsnachweis_archiv_aelter_als_30_tage.csv";
+      } else {
+        data = eintraege;
+        filename = "leistungsnachweis_alle_eintraege.csv";
+      }
+
+      if (data.length === 0) {
+        alert("Keine passenden Einträge zum Speichern vorhanden.");
+        return;
+      }
+
+      const header = ["Datum", "Uhrzeit", "Kunde", "Leistung", "Bemerkungen", "Ausgeführt von"];
+      const rows = data
+        .sort((a, b) => b.datum.localeCompare(a.datum))
+        .map(e => [
+          formatDate(e.datum),
+          e.uhrzeit,
+          e.kunde,
+          e.leistungen.join(" / "),
+          e.bemerkungen,
+          e.ausgefuehrtVon
+        ]);
+
+      const csv = [header, ...rows]
+        .map(row => row.map(field => `"${String(field).replaceAll('"', '""')}"`).join(";"))
+        .join("\n");
+
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
